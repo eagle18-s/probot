@@ -76,7 +76,7 @@
     ]
   },
   "1573780457164902521": {
-    "nextId": 3,
+    "nextId": 4,
     "list": [
       {
         "id": 1,
@@ -94,6 +94,14 @@
         "modId": "1561721639518081105",
         "reason": "Timeout qaldırıldı",
         "date": 1795767086133
+      },
+      {
+        "id": 3,
+        "type": "KICK",
+        "targetId": "1273722711490822201",
+        "modId": "1561721639518081105",
+        "reason": "Sebep belirtilmedi",
+        "date": 1796061581835
       }
     ]
   }
