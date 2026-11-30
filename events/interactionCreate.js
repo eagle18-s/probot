@@ -97,6 +97,39 @@ module.exports = {
           return interaction.showModal(modal);
         }
 
+        // --- Qiymətləndirmə Modal Aç ---
+        if (id.startsWith('rate_open_')) {
+          const targetId = id.replace('rate_open_', '');
+          
+          const modal = new ModalBuilder()
+            .setCustomId(`rate_submit_${targetId}`)
+            .setTitle('⭐ İstifadəçini Qiymətləndir');
+
+          const starInput = new TextInputBuilder()
+            .setCustomId('rate_stars')
+            .setLabel('Ulduz sayı (1-5)')
+            .setStyle(TextInputStyle.Short)
+            .setMinLength(1)
+            .setMaxLength(1)
+            .setRequired(true)
+            .setPlaceholder('1, 2, 3, 4 və ya 5');
+
+          const commentInput = new TextInputBuilder()
+            .setCustomId('rate_comment')
+            .setLabel('Şərhiniz (İstəyə bağlı)')
+            .setStyle(TextInputStyle.Paragraph)
+            .setMaxLength(500)
+            .setRequired(false)
+            .setPlaceholder('Bu istifadəçi haqqında nə düşünürsünüz?');
+
+          modal.addComponents(
+            new ActionRowBuilder().addComponents(starInput),
+            new ActionRowBuilder().addComponents(commentInput)
+          );
+
+          return interaction.showModal(modal);
+        }
+
         // --- Çekiliş ---
         if (id === 'giveaway_join') {
           const mgr = require('../utils/giveawayManager');
@@ -206,6 +239,7 @@ module.exports = {
       // 3. MODAL SUBMIT (Form Göndərildi)
       // ==========================================
       if (interaction.isModalSubmit()) {
+        // --- DM Göndərmə ---
         if (interaction.customId.startsWith('dm_submit_')) {
           const targetId = interaction.customId.replace('dm_submit_', '');
           
@@ -239,6 +273,43 @@ module.exports = {
             console.error('DM Göndərmə Xətası:', err);
             await interaction.reply({ content: `❌ Mesaj göndərilə bilmədi. İstifadəçinin DM-i bağlı ola bilər.`, ephemeral: true });
           }
+        }
+
+        // --- Qiymətləndirmə Formu ---
+        if (interaction.customId.startsWith('rate_submit_')) {
+          const targetId = interaction.customId.replace('rate_submit_', '');
+          const starsStr = interaction.fields.getTextInputValue('rate_stars');
+          const comment = interaction.fields.getTextInputValue('rate_comment') || 'Şərh yoxdur';
+          
+          const stars = parseInt(starsStr, 10);
+          if (isNaN(stars) || stars < 1 || stars > 5) {
+            return interaction.reply({ content: '❌ Ulduz sayı 1 ilə 5 arasında olmalıdır.', ephemeral: true });
+          }
+
+          const ratings = storage.load('ratings', {});
+          const target = await client.users.fetch(targetId);
+          
+          if (!ratings[targetId]) ratings[targetId] = { reviews: [] };
+          
+          const existingIndex = ratings[targetId].reviews.findIndex(r => r.authorId === interaction.user.id);
+          if (existingIndex !== -1) {
+            return interaction.reply({ content: `❌ Siz artıq **${target.username}** istifadəçisini qiymətləndirmisiniz.`, ephemeral: true });
+          }
+
+          ratings[targetId].reviews.push({
+            authorId: interaction.user.id,
+            authorTag: interaction.user.tag,
+            stars,
+            comment,
+            date: Date.now()
+          });
+          
+          storage.save('ratings', ratings);
+
+          await interaction.reply({ 
+            content: `✅ **${target.username}** istifadəçisini **${'⭐'.repeat(stars)}** ilə qiymətləndirdiniz!`, 
+            ephemeral: true 
+          });
         }
       }
     } catch (e) {
