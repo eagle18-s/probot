@@ -23,6 +23,30 @@
           "roleName": "AĞ"
         }
       ]
+    },
+    "1577038161169748009": {
+      "buttons": [
+        {
+          "emoji": "◼️",
+          "roleId": "1577036220599504988",
+          "roleName": "QARA"
+        },
+        {
+          "emoji": "🟨",
+          "roleId": "1577036399796822118",
+          "roleName": "SARI"
+        },
+        {
+          "emoji": "⬜",
+          "roleId": "1577036288224141505",
+          "roleName": "AĞ"
+        },
+        {
+          "emoji": "🟥",
+          "roleId": "1577036159211544667",
+          "roleName": "QIRMIZIMSI"
+        }
+      ]
     }
   }
 }
