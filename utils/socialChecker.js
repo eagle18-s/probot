@@ -55,7 +55,7 @@ async function checkSocials(client) {
       },
       {
         name: 'Instagram',
-        url: 'https://rsshub.app/instagram/user/hesab_adiniz', // 🔴 RSSHub ilə işləyir
+        url: 'https://rsshub.app/instagram/user/seydayev_18', // 🔴 RSSHub ilə işləyir
         color: 0xE1306C,
         emoji: '📸',
         link: 'https://instagram.com/p/',
