@@ -42,7 +42,7 @@ module.exports = {
         .setEmoji('▶️'),
       new ButtonBuilder()
         .setLabel('Instagram')
-        .setURL('https://instagram.com/hesab_adiniz') // 🔴 Öz linkinlə əvəz et
+        .setURL('https://instagram.com/seydayev_18') // 🔴 Öz linkinlə əvəz et
         .setStyle(ButtonStyle.Link)
         .setEmoji('📸'),
       new ButtonBuilder()
