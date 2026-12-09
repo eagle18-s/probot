@@ -36,7 +36,7 @@ for (const file of commandFiles) {
   const cmd = require(`./commands/${file}`);
   if (cmd.name) client.commands.set(cmd.name, cmd);
   if (cmd.aliases) cmd.aliases.forEach(a => client.commands.set(a, cmd));
-  console.log(`✅ Komanda yüklendi: ${file}`);
+  console.log(`✅ Komanda yükləndi: ${file}`);
 }
 
 // ==================== EVENTLƏRİ YÜKLƏ ====================
@@ -45,11 +45,10 @@ for (const file of eventFiles) {
   const ev = require(`./events/${file}`);
   if (ev.once) client.once(ev.name, (...args) => ev.execute(...args, client));
   else client.on(ev.name, (...args) => ev.execute(...args, client));
-  console.log(`✅ Event yüklendi: ${ev.name}`);
+  console.log(`✅ Event yükləndi: ${ev.name}`);
 }
 
 // ==================== EXPRESS & WEB SITE ====================
-
 const app = express();
 app.use(express.json());
 
@@ -63,18 +62,31 @@ app.listen(PORT, '0.0.0.0', () => {
   console.log(`🌐 Web server ${PORT} portunda işləyir (0.0.0.0)`);
 });
 
+// ==================== BOT HAZIR OLDUQDA ====================
+client.once('ready', () => {
+  console.log(`✅ ${client.user.tag} aktif!`);
+  client.user.setActivity('KETO⚡', { type: 3 }); // 3 = Watching
+
+  // 🔴 SOSİAL MEDİA YOXLAMA SİSTEMİ
+  const { checkSocials } = require('./utils/socialChecker');
+  
+  // Hər 5 dəqiqədə bir yoxla
+  setInterval(() => {
+    checkSocials(client).catch(err => console.error('[SocialChecker] Xəta:', err));
+  }, 5 * 60 * 1000);
+  
+  console.log('🌐 Sosial Media Bildiriş Sistemi aktivləşdirildi (hər 5 dəqiqə).');
+});
+
 // ==================== KEEP-ALIVE VƏ DM SİSTEMİ ====================
 setInterval(async () => {
-  // Render xarici URL-i (Environment-də RENDER_EXTERNAL_URL olmalıdır)
   const url = process.env.RENDER_EXTERNAL_URL || `http://localhost:${PORT}`;
   
   try {
     const res = await fetch(url);
-    
     if (res.ok) {
       console.log(`[Keep-Alive] ✅ Sayt aktivdir (Status: ${res.status})`);
       
-      // Adminə DM at
       try {
         const admin = await client.users.fetch(PING_ADMIN_ID);
         const now = Math.floor(Date.now() / 1000);
@@ -87,22 +99,19 @@ setInterval(async () => {
           `🕒 **Zaman:** <t:${now}:F>`
         );
       } catch (dmError) {
-        console.error('[Keep-Alive] ❌ Adminə DM göndərilmədi (DM bağlı ola bilər):', dmError.message);
+        console.error('[Keep-Alive] ❌ Adminə DM göndərilmədi:', dmError.message);
       }
-    } else {
-      console.log(`[Keep-Alive] ⚠️ Sayt cavab verdi amma status uğursuzdur: ${res.status}`);
     }
   } catch (error) {
     console.error('[Keep-Alive] ❌ HTTP sorğu xətası:', error.message);
   }
 
-  // JSON yaddaş yoxlaması (əvvəlki koddan qalıb)
   try {
     await checkJsonHealth(client);
   } catch (e) {
     console.error('[JSON Check] ❌ Xəta:', e.message);
   }
-}, 2 * 60 * 1000); // 2 dəqiqə = 120,000 millisaniyə
+}, 2 * 60 * 1000);
 
 // ==================== QLOBAL XƏTA TUTMA ====================
 process.on('unhandledRejection', (err) => console.error('unhandledRejection:', err));
